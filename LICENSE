@@ -1,0 +1,73 @@
+EleCircuit – licenčné podmienky / License terms
+Copyright (c) 2026 Martin Marián Králik. Všetky práva vyhradené. All rights reserved.
+
+=====================================================================
+SLOVENSKY
+=====================================================================
+
+Program EleCircuit vrátane zdrojového kódu, grafiky a ikon (ďalej „program“)
+je autorským dielom Martina Mariána Králika (ďalej „autor“).
+
+1. ČO JE POVOLENÉ (bezplatne, bez ďalšieho súhlasu)
+   a) Používať program na akýkoľvek účel, vrátane výučby.
+   b) Kopírovať a šíriť program a jeho zdrojový kód, ale iba v NEZMENENEJ
+      podobe, s uvedením mena autora a spolu s týmto súborom licencie.
+   c) Prezerať a študovať zdrojový kód.
+
+2. ČO JE ZAKÁZANÉ BEZ PREDCHÁDZAJÚCEHO PÍSOMNÉHO SÚHLASU AUTORA
+   a) Akokoľvek upravovať program alebo jeho zdrojový kód.
+   b) Šíriť upravené verzie programu alebo diela z neho odvodené.
+   c) Používať časti zdrojového kódu, grafiky alebo ikon v iných projektoch.
+   d) Odstraňovať alebo meniť meno autora, upozornenie na autorské práva
+      alebo tento text licencie.
+
+3. ÚPRAVY A NÁVRHY ZMIEN
+   Každú zamýšľanú úpravu je potrebné vopred konzultovať s autorom, napríklad
+   cez Issues na GitHube (https://github.com/kralikmartinmarian/EleCircuit/issues)
+   alebo cez kontakt na stránke https://elecircuit.pages.dev.
+   Úpravu možno vykonať a šíriť iba s písomným súhlasom autora
+   (stačí e-mail alebo odpoveď autora na GitHube).
+
+4. BEZ ZÁRUKY
+   Program sa poskytuje „tak, ako je“, bez akejkoľvek záruky. Autor nezodpovedá
+   za žiadne škody vzniknuté používaním programu.
+
+5. ZÁNIK OPRÁVNENÍ
+   Kto poruší tieto podmienky, stráca oprávnenia, ktoré mu táto licencia dáva.
+
+=====================================================================
+ENGLISH
+=====================================================================
+
+EleCircuit, including its source code, graphics and icons (the "Software"),
+is a copyrighted work of Martin Marián Králik (the "Author").
+
+1. WHAT IS PERMITTED (free of charge, without further permission)
+   a) Use the Software for any purpose, including teaching.
+   b) Copy and distribute the Software and its source code, but only in
+      UNMODIFIED form, crediting the Author and together with this license file.
+   c) View and study the source code.
+
+2. WHAT IS NOT PERMITTED WITHOUT THE AUTHOR'S PRIOR WRITTEN CONSENT
+   a) Modifying the Software or its source code in any way.
+   b) Distributing modified versions of the Software or works derived from it.
+   c) Using parts of the source code, graphics or icons in other projects.
+   d) Removing or changing the Author's name, the copyright notice or this
+      license text.
+
+3. MODIFICATIONS AND PROPOSED CHANGES
+   Every intended modification must be discussed with the Author in advance,
+   for example via GitHub Issues
+   (https://github.com/kralikmartinmarian/EleCircuit/issues) or via the contact
+   on https://elecircuit.pages.dev. A modification may only be made and
+   distributed with the Author's written consent (an e-mail or a reply from the
+   Author on GitHub is sufficient).
+
+4. NO WARRANTY
+   The Software is provided "as is", without warranty of any kind. The Author
+   is not liable for any damages arising from the use of the Software.
+
+5. TERMINATION
+   Anyone who breaches these terms loses the rights granted by this license.
+
+In case of any discrepancy, the Slovak version prevails.

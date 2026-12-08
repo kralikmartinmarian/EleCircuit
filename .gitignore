@@ -1,0 +1,16 @@
+# vystupy zostavenia
+build/
+dist/
+*.obj
+*.res
+*.pdb
+*.ilk
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+
+# webova stranka a zalohy (nie su sucastou zdrojoveho kodu)
+web/
+*.zip
+zaloha_*/
