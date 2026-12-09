@@ -38,6 +38,7 @@ Ikona aplikácie je `res\app.ico`. Nanovo ju vytvorí `res\make_icon.ps1`.
   ktorý zadáte dvojklikom na súčiastku (predvolene 0 = ideálny; napr. voltmeter 10 MΩ, ampérmeter 1 Ω). Prepína sa v Nastaveniach alebo v menu Simulácia.
 - **Jednotky** (Nastavenia → Jednotky): *Automaticky* ukazuje hodnoty s predponami (5 mA, 4.7 kΩ, 100 µs), *Vždy základné* len v základných jednotkách V, A, Ω, s… (0.005 A, 4700 Ω, 0.0001 s) – platí pre súčiastky, meracie prístroje, osciloskop aj Priebehy. Zadávať sa dá oboma spôsobmi (`4k7` aj `4700`).
 - Pri spustení sa ukáže úvodná obrazovka s logom a priebehom načítania, potom sa otvorí hlavné okno.
+- Súbory `.ecir` sa dajú otvárať dvojklikom: Nastavenia → **Otvárať .ecir dvojklikom** (zapisuje sa len do `HKCU\Software\Classes`, tlačidlom sa to dá aj zrušiť).
 - Nastavenia sa ukladajú do registra `HKCU\Software\EleCircuit`.
 
 ## Ovládanie
