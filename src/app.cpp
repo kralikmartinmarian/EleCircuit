@@ -10,6 +10,7 @@
 #include <wincodec.h>
 #include <shellapi.h>
 #include <shlobj.h>
+#include <appmodel.h>
 #include <fstream>
 #include <sstream>
 #include <map>
@@ -2629,6 +2630,11 @@ static std::wstring exePath() {
     wchar_t b[2048]; DWORD n = GetModuleFileNameW(nullptr, b, 2048);
     return std::wstring(b, n);
 }
+// true = program bezi ako aplikacia z Microsoft Store (balik MSIX); priradenie .ecir vtedy zabezpeci samotny balik
+static bool isPackaged() {
+    UINT32 n = 0;
+    return GetCurrentPackageFullName(&n, nullptr) == ERROR_INSUFFICIENT_BUFFER;
+}
 static std::wstring assocCmd() { return L"\"" + exePath() + L"\" \"%1\""; }
 static std::wstring regStr(const wchar_t* key) {
     wchar_t b[2048]; DWORD sz = sizeof b;
@@ -2762,8 +2768,11 @@ static void settingsBuild() {
     int bh = px(32), bw = px(130);
     HWND bd = mk(L"BUTTON", L2(L"Predvolené", L"Defaults"), BS_PUSHBUTTON | WS_TABSTOP, W - pad - 2 * bw - px(10), y, bw, bh, SC_DEFAULTS);
     HWND bc = mk(L"BUTTON", L2(L"Zavrieť", L"Close"), BS_DEFPUSHBUTTON | WS_TABSTOP, W - pad - bw, y, bw, bh, IDOK);
-    HWND ba = mk(L"BUTTON", assocBtnText(), BS_PUSHBUTTON | WS_TABSTOP, pad, y, W - 2 * pad - 2 * bw - px(20), bh, SC_ASSOC);
-    themeCtl(bd, false); themeCtl(bc, false); themeCtl(ba, false);
+    themeCtl(bd, false); themeCtl(bc, false);
+    if (!isPackaged()) {   // verzia zo Store ma priradenie .ecir v baliku
+        HWND ba = mk(L"BUTTON", assocBtnText(), BS_PUSHBUTTON | WS_TABSTOP, pad, y, W - 2 * pad - 2 * bw - px(20), bh, SC_ASSOC);
+        themeCtl(ba, false);
+    }
     y += bh + pad;
 
     // velkost okna podla obsahu
