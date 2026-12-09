@@ -9,6 +9,7 @@
 #include <uxtheme.h>
 #include <wincodec.h>
 #include <shellapi.h>
+#include <shlobj.h>
 #include <fstream>
 #include <sstream>
 #include <map>
@@ -2613,11 +2614,57 @@ enum {
     SC_VALUES = 3010, SC_DOTS, SC_VOLT, SC_METERS,
     SC_DEFAULTS = 3020,
     SC_UNITS = 3030,
+    SC_ASSOC = 3040,
     SC_LABEL = 3100, SC_DESC = 3101, SC_HDR = 3102,
     SC_CHKLABEL = 3110,          // + (id - SC_VALUES): klikatelny popis zaskrtavacieho policka
 };
 static HFONT hSetBold = nullptr;
 static bool setPositioned = false;
+
+// ---------------------------------------------------------------- priradenie suborov .ecir (otvaranie dvojklikom)
+// zapisuje sa iba do HKCU\Software\Classes (bez prav spravcu); exe je prenosne, preto sa zapina tlacidlom v Nastaveniach
+static const wchar_t* kAssocExt = L"Software\\Classes\\.ecir";
+static const wchar_t* kAssocProg = L"Software\\Classes\\EleCircuit.Circuit";
+static std::wstring exePath() {
+    wchar_t b[2048]; DWORD n = GetModuleFileNameW(nullptr, b, 2048);
+    return std::wstring(b, n);
+}
+static std::wstring assocCmd() { return L"\"" + exePath() + L"\" \"%1\""; }
+static std::wstring regStr(const wchar_t* key) {
+    wchar_t b[2048]; DWORD sz = sizeof b;
+    if (RegGetValueW(HKEY_CURRENT_USER, key, nullptr, RRF_RT_REG_SZ, nullptr, b, &sz) != ERROR_SUCCESS) return L"";
+    return b;
+}
+static bool regPut(const wchar_t* key, const std::wstring& v) {
+    HKEY k;
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, key, 0, nullptr, 0, KEY_SET_VALUE, nullptr, &k, nullptr) != ERROR_SUCCESS) return false;
+    LONG r = RegSetValueExW(k, nullptr, 0, REG_SZ, (const BYTE*)v.c_str(), (DWORD)((v.size() + 1) * sizeof(wchar_t)));
+    RegCloseKey(k);
+    return r == ERROR_SUCCESS;
+}
+// true = .ecir je priradene prave tomuto exe (ak sa exe presunie, treba priradit znova)
+static bool assocIsSet() {
+    return regStr(kAssocExt) == L"EleCircuit.Circuit" &&
+           _wcsicmp(regStr((std::wstring(kAssocProg) + L"\\shell\\open\\command").c_str()).c_str(), assocCmd().c_str()) == 0;
+}
+static bool assocSet(bool on) {
+    bool ok = true;
+    if (on) {
+        std::wstring p = kAssocProg;
+        ok = regPut(kAssocExt, L"EleCircuit.Circuit") &&
+             regPut(kAssocProg, L2(L"Obvod EleCircuit", L"EleCircuit circuit")) &&
+             regPut((p + L"\\DefaultIcon").c_str(), L"\"" + exePath() + L"\",0") &&
+             regPut((p + L"\\shell\\open\\command").c_str(), assocCmd());
+    } else {
+        RegDeleteTreeW(HKEY_CURRENT_USER, kAssocProg);
+        if (regStr(kAssocExt) == L"EleCircuit.Circuit") RegDeleteTreeW(HKEY_CURRENT_USER, kAssocExt);
+    }
+    SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
+    return ok;
+}
+static const wchar_t* assocBtnText() {
+    return assocIsSet() ? L2(L"Zrušiť otváranie .ecir", L"Unlink .ecir files") : L2(L"Otvárať .ecir dvojklikom", L"Open .ecir on double-click");
+}
 
 static void settingsSync() {
     HWND h = g_setWnd;
@@ -2715,7 +2762,8 @@ static void settingsBuild() {
     int bh = px(32), bw = px(130);
     HWND bd = mk(L"BUTTON", L2(L"Predvolené", L"Defaults"), BS_PUSHBUTTON | WS_TABSTOP, W - pad - 2 * bw - px(10), y, bw, bh, SC_DEFAULTS);
     HWND bc = mk(L"BUTTON", L2(L"Zavrieť", L"Close"), BS_DEFPUSHBUTTON | WS_TABSTOP, W - pad - bw, y, bw, bh, IDOK);
-    themeCtl(bd, false); themeCtl(bc, false);
+    HWND ba = mk(L"BUTTON", assocBtnText(), BS_PUSHBUTTON | WS_TABSTOP, pad, y, W - 2 * pad - 2 * bw - px(20), bh, SC_ASSOC);
+    themeCtl(bd, false); themeCtl(bc, false); themeCtl(ba, false);
     y += bh + pad;
 
     // velkost okna podla obsahu
@@ -2832,6 +2880,14 @@ static LRESULT CALLBACK SettingsProc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         }
         if ((id == SC_DT || id == SC_VRANGE || id == SC_TSCREEN) && code == EN_KILLFOCUS) { settingsApplyEdits(); return 0; }
         if (id == SC_DEFAULTS) { settingsDefaults(); return 0; }
+        if (id == SC_ASSOC) {
+            bool on = !assocIsSet();
+            if (assocSet(on)) setStatus(on ? L2(L"Súbory .ecir sa teraz otvárajú v EleCircuit dvojklikom.", L".ecir files now open in EleCircuit on double-click.")
+                                           : L2(L"Otváranie súborov .ecir dvojklikom bolo zrušené.", L".ecir files are no longer linked to EleCircuit."));
+            else setStatus(L2(L"Priradenie súborov .ecir sa nepodarilo.", L"Could not link .ecir files."), true);
+            SetDlgItemTextW(h, SC_ASSOC, assocBtnText());
+            return 0;
+        }
         if (id == IDOK || id == IDCANCEL) { closeSettings(); return 0; }
         return 0;
     }
@@ -3204,16 +3260,20 @@ static void command(int id) {
     case IDM_SLOWER: speedS = std::max(0.0f, speedS - 0.05f); break;
     case IDM_HELP: showHelp(); break;
     case IDM_ABOUT:
-        MessageBoxW(g_hwnd, L2(L"EleCircuit 1.1\n\nSimulátor elektrických a elektronických obvodov pre výučbu.\n\nAutor a vývojár: Martin Marián Králik\n© 2026 Martin Marián Králik. Všetky práva vyhradené.\n\n"
+        MessageBoxW(g_hwnd, L2(L"EleCircuit 1.2\n\nSimulátor elektrických a elektronických obvodov pre výučbu.\n\nAutor a vývojár: Martin Marián Králik\n© 2026 Martin Marián Králik. Všetky práva vyhradené.\n\n"
             L"• Modifikovaná uzlová analýza (MNA)\n• Newton-Raphson pre nelineárne prvky (diódy, tranzistory, OZ)\n"
             L"• Lichobežníková integrácia pre kondenzátory, cievky a transformátory\n• Číslicová logika, časovač 555, osciloskop\n"
             L"• Režimy Basic / Extended, slovenčina a angličtina, téma podľa Windows\n\n"
-            L"Formát súborov: .ecir (textový, UTF-8)",
-            L"EleCircuit 1.1\n\nElectric and electronic circuit simulator for teaching.\n\nAuthor and developer: Martin Marián Králik\n© 2026 Martin Marián Králik. All rights reserved.\n\n"
+            L"Formát súborov: .ecir (textový, UTF-8)\n\n"
+            L"Web a stiahnutie: elecircuit.pages.dev\n"
+            L"Chyby a návrhy: github.com/kralikmartinmarian/EleCircuit/issues",
+            L"EleCircuit 1.2\n\nElectric and electronic circuit simulator for teaching.\n\nAuthor and developer: Martin Marián Králik\n© 2026 Martin Marián Králik. All rights reserved.\n\n"
             L"• Modified nodal analysis (MNA)\n• Newton-Raphson for non-linear parts (diodes, transistors, op-amps)\n"
             L"• Trapezoidal integration for capacitors, inductors and transformers\n• Digital logic, 555 timer, oscilloscope\n"
             L"• Basic / Extended modes, Slovak and English, theme follows Windows\n\n"
-            L"File format: .ecir (text, UTF-8)"), L2(L"O programe", L"About"), MB_OK | MB_ICONINFORMATION);
+            L"File format: .ecir (text, UTF-8)\n\n"
+            L"Website and download: elecircuit.pages.dev\n"
+            L"Bugs and suggestions: github.com/kralikmartinmarian/EleCircuit/issues"), L2(L"O programe", L"About"), MB_OK | MB_ICONINFORMATION);
         break;
     case CM_PROPS: if (!openPropDlg(e) && !pctl.empty()) { SetFocus(pctl[0].h); SendMessageW(pctl[0].h, EM_SETSEL, 0, -1); } break;
     case CM_TOGGLE: if (e && e->interactive()) { e->press(sim); if (e->type == ET::PushButton) e->release(sim); refreshPropTexts(true); } break;
